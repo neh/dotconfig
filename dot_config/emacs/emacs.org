@@ -4300,6 +4300,9 @@ Finally found a package that lets org tables horizontally scroll while leaving t
   (let ((fish (executable-find "fish")))
     (when fish
       (setopt ghostel-shell fish)))
+
+  (setopt ghostel-keymap-exceptions
+          (seq-union '("M-p" "M-o") ghostel-keymap-exceptions))
   )
 #+end_src
 
