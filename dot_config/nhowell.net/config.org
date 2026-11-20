@@ -216,7 +216,7 @@ This file lists configuration paths to ignore when running =dconfd=. Not sure it
 
 ** Dark mode toggle
 
-#+begin_src bash :tangle ~/.local/bin/dark-toggle :shebang #!/bin/bash
+#+begin_src bash :tangle (my/tangle-on 'gnu/linux "~/.local/bin/dark-toggle") :shebang #!/bin/bash
 SET_TO=$1
 echo "setting to: ${SET_TO}"
 
@@ -228,9 +228,13 @@ go_light () {
 }
 
 go_dark () {
-    echo "Currently not dark, going dark"
+    echo "Currently light, going dark"
     /usr/bin/gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"
 }
+
+if [[ "$DESKTOP_SESSION" == "niri" ]]; then
+    niri msg action do-screen-transition --delay-ms 700
+fi
 
 if [[ "$SET_TO" == "light" ]]; then
     go_light
@@ -248,7 +252,7 @@ fi
 user-login-name
 #+end_src
 
-#+begin_src conf :tangle ~/.local/share/applications/dark-toggle.desktop :noweb yes
+#+begin_src conf :tangle (my/tangle-on 'gnu/linux "~/.local/share/applications/dark-toggle.desktop") :noweb yes
 [Desktop Entry]
 Name=Toggle Dark Mode
 Exec=/home/<<username()>>/.local/bin/dark-toggle

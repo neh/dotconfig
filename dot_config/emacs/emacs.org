@@ -2211,6 +2211,9 @@ My org config is pretty long, so I've broken it up for easier reading and explan
     (let ((gc-cons-threshold most-positive-fixnum))
       (org-babel-tangle)))
 
+  (defun my/tangle-on (os file)
+    (if (eq system-type os) file "no"))
+
   ;; stolen from https://xenodium.com/emacs-dwim-do-what-i-mean/
   (defun my/org-insert-link-dwim ()
     (interactive)
