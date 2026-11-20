@@ -31,6 +31,24 @@ pactl set-default-sink bluez_sink.94_DB_56_63_CE_1E.headset_head_unit
 pactl set-default-source bluez_sink.94_DB_56_63_CE_1E.headset_head_unit.monitor
 #+end_src
 
+A quick toggle script to switch between audio output devices. Works across multiple machines if the list includes unique devices names from each machine.
+
+#+begin_src bash :tangle ~/.local/bin/audio-toggle :shebang #!/bin/bash
+# Toggle default sink between devices in the list
+devices='Ryzen|Unitek'
+lines=$(wpctl status | sed -n '/Sinks:/,/Sources:/p' | grep '\[vol:' | grep -iE $devices)
+ids=($(grep -oP '^\D*\K\d+' <<< "$lines"))
+cur=$(grep '\*' <<< "$lines" | grep -oP '^\D*\K\d+' | head -1)
+
+(( ${#ids[@]} < 2 )) && exit 0
+
+next=${ids[0]}
+for i in "${!ids[@]}"; do
+  [[ ${ids[$i]} == "$cur" ]] && next=${ids[$(( (i+1) % ${#ids[@]} ))]}
+done
+wpctl set-default "$next"
+#+end_src
+
 ** Git config
 Would like to get this in here. Will need to deal with conditional bits like identity on work/personal boxes. Useful stuff on =include= and =includeIf= in git configuration in [[https://blog.thomasheartman.com/posts/modularizing-your-git-config-with-conditional-includes][this article]].
 

@@ -15,8 +15,8 @@
         "format": "<b>{title}</b>"
     },
     "mpris": {
-        "format": "  {player_icon} <b>{dynamic}</b>",
-        "format-paused": "  {status_icon} <i>{dynamic}</i>",
+        "format": " <b>{dynamic}</b> ",
+        "format-paused": " <i>{dynamic}</i> ",
         "player-icons": {
             "default": "▶ ",
             "mpv": "🎵 "
@@ -29,9 +29,10 @@
     "pulseaudio": {
         "format": "{icon} {volume}%",
         "format-bluetooth": "{icon} {volume}%",
-        "format-muted": "🔇",
+        "format-muted": "",
         "format-icons": {
             "headphones": "",
+            "alsa_output.pci-0000_c2_00.6.analog-stereo": "",
             "handsfree": "",
             "headset": "",
             "phone": "",
@@ -39,7 +40,8 @@
             "car": "",
             "default": ["", ""]
         },
-        "on-click": "pavucontrol"
+        "on-click": "audio-toggle",
+        "on-click-right": "pavucontrol"
     },
     "cpu": {
         "states": {
