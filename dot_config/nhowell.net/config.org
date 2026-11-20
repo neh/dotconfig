@@ -1103,20 +1103,13 @@ end
 <<fish_env>>
 #+end_src
 
-I use fish in vterm buffers in Emacs a lot, and there's no point to vi bindings there, so don't enable them if running in Emacs. Also, load fish settings included with the vterm package:
+I use fish in terminal buffers in Emacs a lot, and there's no point to vi bindings there, so don't enable them if running in Emacs.
 
 #+begin_src fish
 if set -q INSIDE_EMACS
     fish_default_key_bindings 2>/dev/null
 else
     fish_vi_key_bindings 2>/dev/null
-end
-
-if set -q INSIDE_EMACS
-    and test "$INSIDE_EMACS" = "vterm"
-    and test -n "$EMACS_VTERM_PATH"
-    and test -f {$EMACS_VTERM_PATH}/etc/emacs-vterm.fish
-    source {$EMACS_VTERM_PATH}/etc/emacs-vterm.fish
 end
 #+end_src
 

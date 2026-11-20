@@ -1003,11 +1003,6 @@ And here’s the function where I collect my tweaks to the theme and set up font
   :straight (:host github
              :repo "anuvyklack/hel-leader")
   :after hel)
-
-(use-package hel-vterm
-  :straight (:host github
-             :repo "anuvyklack/hel-vterm")
-  :after (vterm hel))
 #+end_src
 
 * Base2
@@ -1278,12 +1273,6 @@ minibuffer, even without explicitly focusing it."
      (doom-modeline-spc)
      (doom-modeline--buffer-mode-icon)
      (doom-modeline--buffer-simple-name)))
-
-  (doom-modeline-def-modeline 'vterm
-    '(eldoc bar workspace-name window-number modals matches follow my/buffer-info-simple remote-host word-count parrot selection-info)
-    '(compilation objed-state misc-info persp-name battery grip irc mu4e gnus github debug repl lsp minor-modes input-method indent-info buffer-encoding process vcs check time))
-  (add-to-list 'doom-modeline-mode-alist
-               '(vterm-mode . vterm))
 
   (setq-default doom-modeline-column-zero-based nil))
 #+end_src
@@ -4311,114 +4300,6 @@ Finally found a package that lets org tables horizontally scroll while leaving t
   ;;        ("m" . consult-ghostel-project)
   ;;        :map ghostel-semi-char-mode-map
   ;;        ("C-c h" . consult-ghostel-history))
-  )
-#+end_src
-
-#+begin_src emacs-lisp
-(use-package vterm
-  :defer 1
-  :commands (vterm
-             vterm-other-window)
-  :custom
-  (vterm-max-scrollback 10000)
-  (vterm-always-compile-module t)
-  (vterm-buffer-name-string "%s")
-
-  :bind
-  (:repeat-map vterm-prompt-repeat-map
-   ("p" . vterm-previous-prompt)
-   ("n" . vterm-next-prompt))
-
-  :config
-  (let ((fish (executable-find "fish")))
-    (if fish
-      (setopt vterm-shell fish)))
-
-  (defun my/vterm-mode-p (buffer-or-name &optional action)
-    (with-current-buffer buffer-or-name
-      (or (equal major-mode 'vterm-mode)
-          (string-prefix-p vterm-buffer-name (if (bufferp buffer-or-name)
-                                                 (buffer-name buffer-or-name)
-                                               buffer-or-name)))))
-
-  (defun my/vterm-list-buffers ()
-    (interactive)
-    (seq-filter #'my/vterm-mode-p (buffer-list (current-buffer))))
-
-  ;; would be nice to have more info about vterm buffers in the list... marginalia time?
-  (with-eval-after-load 'consult
-    (defvar vterm-buffer-source
-      `(:name "vterm"
-        :hidden t
-        :narrow ?v
-        :category buffer
-        :state    ,#'consult--buffer-state
-        :items    ,(lambda () (mapcar #'buffer-name (my/vterm-list-buffers)))))
-
-    (add-to-list 'consult-buffer-sources 'vterm-buffer-source 'append)
-
-    (defun vterm-consult-yank (orig-fun &rest args)
-      (if (equal major-mode 'vterm-mode)
-          (let ((inhibit-read-only t)
-                (yank-undo-function (lambda (_start _end) (vterm-undo))))
-            (cl-letf (((symbol-function 'insert-for-yank)
-                       (lambda (str) (vterm-send-string str t))))
-              (apply orig-fun args)))
-        (apply orig-fun args)))
-
-    (advice-add 'consult-yank-from-kill-ring :around #'vterm-consult-yank)
-    )
-  )
-#+end_src
-
-#+begin_src emacs-lisp
-(use-package vterm-toggle
-  :after vterm
-  :defer 2
-  :commands (vterm-toggle)
-
-  :custom
-  (vterm-toggle-reset-window-configration-after-exit nil)
-  (vterm-toggle-hide-method 'bury-all-vterm-buffer)
-
-  :bind
-  (:map vterm-mode-map
-   ("C-'" . my/project-vterm-toggle)
-   ("C-." . vterm-toggle-insert-cd))
-
-  :init
-  (defun my/vterm-toggle-same-window (scope &optional cd)
-    (interactive)
-    (let ((vterm-toggle-scope scope)
-          (display-buffer-alist '((my/vterm-mode-p
-                                   (display-buffer-same-window)))))
-      (if cd
-          (vterm-toggle-cd)
-        (vterm-toggle))))
-
-  (defun my/project-vterm-toggle ()
-    (interactive)
-    (my/vterm-toggle-same-window 'project))
-
-  (defun my/project-vterm-toggle-cd ()
-    (interactive)
-    (my/vterm-toggle-same-window 'project t))
-
-  (defun my/frame-vterm-toggle ()
-    (interactive)
-    (my/vterm-toggle-same-window 'frame))
-
-  (defun my/frame-vterm-toggle-cd ()
-    (interactive)
-    (my/vterm-toggle-same-window 'frame t))
-
-  (defun my/global-vterm-toggle ()
-    (interactive)
-    (my/vterm-toggle-same-window 'dedicated))
-
-  (defun my/global-vterm-toggle-cd ()
-    (interactive)
-    (my/vterm-toggle-same-window 'dedicated t))
   )
 #+end_src
 
