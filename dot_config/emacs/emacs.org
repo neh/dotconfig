@@ -793,8 +793,8 @@ And here’s the function where I collect my tweaks to the theme and set up font
   (let* ((bg (face-background 'default))
          (block (face-background 'org-block nil 'default))
          (lc (if (my/dark-p)
-                 (color-lighten-name block 70)
-               (color-darken-name block 10))))
+                 (color-lighten-name block 20)
+               (color-darken-name block 20))))
     (set-face-attribute 'org-block-begin-line nil
                         :background bg
                         :underline `(:color ,lc :position t)
@@ -807,8 +807,8 @@ And here’s the function where I collect my tweaks to the theme and set up font
 
   (let* ((color (face-foreground 'default))
          (ucolor (if (my/dark-p)
-                     (color-darken-name color 60)
-                   (color-lighten-name color 450))))
+                     (color-darken-name color 70)
+                   (color-lighten-name color 70))))
     (set-face-attribute 'org-level-1 nil :underline ucolor))
 
   ;; for org-modern
