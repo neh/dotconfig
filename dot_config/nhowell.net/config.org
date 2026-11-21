@@ -217,32 +217,19 @@ This file lists configuration paths to ignore when running =dconfd=. Not sure it
 ** Dark mode toggle
 
 #+begin_src bash :tangle ~/.local/bin/dark-toggle :shebang #!/bin/bash
-if [[ $(hostname) == "nathan-edl" ]]; then
-    # work
-    GTK_THEME_LIGHT='Pop'
-    GTK_THEME_DARK='Pop-dark'
-else
-    # home
-    GTK_THEME_LIGHT='Adwaita'
-    GTK_THEME_DARK='Adwaita:dark'
-fi
-
 SET_TO=$1
 echo "setting to: ${SET_TO}"
 
-current_theme=$(gsettings get org.gnome.desktop.interface gtk-theme | tr -d "'")
-current_scheme=$(gsettings get org.gnome.desktop.interface color-scheme | tr -d "'")
+current_scheme=$(/usr/bin/gsettings get org.gnome.desktop.interface color-scheme | tr -d "'")
 
 go_light () {
     echo "Currently dark, going light"
-    /usr/bin/gsettings set org.gnome.desktop.interface color-scheme "default"
-    /usr/bin/gsettings set org.gnome.desktop.interface gtk-theme $GTK_THEME_LIGHT
+    /usr/bin/gsettings set org.gnome.desktop.interface color-scheme "prefer-light"
 }
 
 go_dark () {
     echo "Currently not dark, going dark"
     /usr/bin/gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"
-    /usr/bin/gsettings set org.gnome.desktop.interface gtk-theme $GTK_THEME_DARK
 }
 
 if [[ "$SET_TO" == "light" ]]; then
@@ -251,7 +238,7 @@ elif [[ "$SET_TO" == "dark" ]]; then
     go_dark
 elif [[ "$current_scheme" == "prefer-dark" ]]; then
     go_light
-elif [[ "$current_scheme" == "default" ]]; then
+elif [[ "$current_scheme" == "default" || "$current_scheme" == "prefer-light" ]]; then
     go_dark
 fi
 #+end_src

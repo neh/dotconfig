@@ -14,6 +14,9 @@
         "icon": true,
         "format": "<b>{title}</b>"
     },
+    "niri/workspaces": {
+        "format": " {value} "
+    },
     "mpris": {
         "format": " <b>{dynamic}</b> ",
         "format-paused": " <i>{dynamic}</i> ",
