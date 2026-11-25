@@ -1186,6 +1186,13 @@ Make sure my local bin dir is in emacs =$PATH=, and keep it updated.
       `((,(regexp-quote (expand-file-name "~")) . "~"))))
 #+end_src
 
+#+begin_src emacs-lisp
+(use-package treesit
+  :straight nil
+  :custom
+  (treesit-enabled-modes t))
+#+end_src
+
 * Text mode
 
 General settings when in text editing modes.
@@ -1814,6 +1821,7 @@ Avy is a really handy way to jump around your visible buffer contents. One aspec
   :straight nil
   :hook (ibuffer-mode . ibuffer-auto-mode)
   :custom
+  (ibuffer-human-readable-size t)
   (ibuffer-show-empty-filter-groups nil)
   (ibuffer-movement-cycle nil)
   (ibuffer-eliding-string "…")
@@ -6152,14 +6160,15 @@ This function can be used as the :sort key of
 #+end_src
 
 #+begin_src emacs-lisp
-(use-package markdown-mode
-  :commands (markdown-mode)
-  :mode ("\\.md'" . markdown-mode))
+(use-package markdown-ts-mode
+  :straight nil
+  :commands (markdown-ts-mode)
+  :mode ("\\.md'" . markdown-ts-mode))
 #+end_src
 
 #+begin_src emacs-lisp
 (use-package markdown-indent-mode
-  :hook (markdown-mode . markdown-indent-mode))
+  :hook (markdown-ts-mode . markdown-indent-mode))
 #+end_src
 
 #+begin_src emacs-lisp
