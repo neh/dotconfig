@@ -1,5 +1,6 @@
-;; -*- lexical-binding: t -*-
+;; -*- lexical-binding: t; -*-
 
+;; [[file:emacs.org::*Initialization][Initialization:2]]
 (let ((file-name-handler-alist nil))
   (setq gc-cons-threshold most-positive-fixnum)
   (setq package-enable-at-startup nil
@@ -47,3 +48,4 @@
   (unless (timerp my/gc-idle-timer)
     (setq my/gc-idle-timer (run-with-idle-timer 5 t #'garbage-collect)))
   )
+;; Initialization:2 ends here

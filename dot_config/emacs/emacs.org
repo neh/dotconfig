@@ -1,5 +1,5 @@
 #+property: header-args:emacs-lisp :tangle (concat user-emacs-directory "init.el")
-#+property: header-args :mkdirp yes :comments no :results silent
+#+property: header-args :mkdirp yes :comments link :results silent
 #+startup: showall inlineimages
 
 #+title: Emacs config
@@ -25,8 +25,8 @@ Since this is a literate configuration, a small =init.el= file is needed to hand
 
 Right up front, enable [[https://www.emacswiki.org/emacs/DynamicBindingVsLexicalBinding][lexical binding]].
 
-#+begin_src emacs-lisp
-;; -*- lexical-binding: t -*-
+#+begin_src emacs-lisp :comments none
+;; -*- lexical-binding: t; -*-
 #+end_src
 
 Next, we wrap the whole init file in a block that sets =file-name-handler-alist= to =nil= to prevent any special-filename parsing of files loaded from the init file (e.g. remote files loaded through tramp, etc.). Rather than having a block that closes this later, let's pull in the rest of the init file bits with noweb references.
@@ -124,8 +124,8 @@ Another interesting option here, gc when unfocusing a frame, from https://news.y
 
 * Performance optimization
 
-#+begin_src emacs-lisp
-;; -*- lexical-binding: t -*-
+#+begin_src emacs-lisp :comments none
+;; -*- lexical-binding: t; -*-
 #+end_src
 
 Lately I've been playing with optimizing my Emacs load time. I have found a couple of useful resources, including:
@@ -1431,9 +1431,9 @@ Faster narrowing of a list of candidates matters, and orderless is a nice straig
      ;; Ignore single !
      ((string= "!" pattern) `(orderless-literal . ""))
      ;; Prefix and suffix
-     ((if-let (x (assq (aref pattern 0) +orderless-dispatch-alist))
+     ((if-let* ((x (assq (aref pattern 0) +orderless-dispatch-alist)))
           (cons (cdr x) (substring pattern 1))
-        (when-let (x (assq (aref pattern (1- (length pattern))) +orderless-dispatch-alist))
+        (when-let* ((x (assq (aref pattern (1- (length pattern))) +orderless-dispatch-alist)))
           (cons (cdr x) (substring pattern 0 -1)))))))
 
   ;; Define orderless style with initialism by default
@@ -1564,7 +1564,7 @@ targets."
 
   (defun embark--target-mode-update ()
     (setq embark--target-mode-string
-          (if-let (targets (embark--targets))
+          (if-let* (targets (embark--targets))
               (format "[%s%s] "
                       (propertize (symbol-name (plist-get (car targets) :type)) 'face 'bold)
                       (mapconcat (lambda (x) (format ", %s" (plist-get x :type)))
@@ -3211,7 +3211,7 @@ MimeType=x-scheme-handler/org-protocol;
 
   :config
   (cl-defmethod org-roam-node-directories ((node org-roam-node))
-    (if-let ((dirs (file-name-directory (file-relative-name (org-roam-node-file node) org-roam-directory))))
+    (if-let* ((dirs (file-name-directory (file-relative-name (org-roam-node-file node) org-roam-directory))))
         (format "%s" (car (split-string dirs "/")))
       ""))
 
