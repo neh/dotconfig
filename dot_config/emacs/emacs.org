@@ -534,7 +534,6 @@ Trying out =desktop-mode=, as it seems to do the things I want, which is just sa
      namespace
      key))
 
-  :config
   (defun my/color-scheme-handler (value)
     (setq my/color-scheme (if (listp value)
                               (caar value)
@@ -562,22 +561,26 @@ Trying out =desktop-mode=, as it seems to do the things I want, which is just sa
       (when (fboundp handler)
         (funcall handler (car value)))))
 
-  (my/dbus-read-setting "org.freedesktop.appearance" "color-scheme"
-                        #'my/color-scheme-handler)
-  (my/dbus-read-setting "org.gnome.desktop.interface" "text-scaling-factor"
-                        #'my/text-scaling-factor-handler)
-  (my/dbus-read-setting "org.gnome.desktop.interface" "document-font-name"
-                        #'my/document-font-name-handler)
-  (my/dbus-read-setting "org.gnome.desktop.interface" "monospace-font-name"
-                        #'my/monospace-font-name-handler)
+  (defun my/dbus-setup ()
+    (my/dbus-read-setting "org.freedesktop.appearance" "color-scheme"
+                          #'my/color-scheme-handler)
+    (my/dbus-read-setting "org.gnome.desktop.interface" "text-scaling-factor"
+                          #'my/text-scaling-factor-handler)
+    (my/dbus-read-setting "org.gnome.desktop.interface" "document-font-name"
+                          #'my/document-font-name-handler)
+    (my/dbus-read-setting "org.gnome.desktop.interface" "monospace-font-name"
+                          #'my/monospace-font-name-handler)
 
-  (dbus-register-signal
-   :session
-    "org.freedesktop.portal.Desktop"
-    "/org/freedesktop/portal/desktop"
-    "org.freedesktop.portal.Settings"
-    "SettingChanged"
-    #'my/settings-handler))
+    (dbus-register-signal
+     :session
+      "org.freedesktop.portal.Desktop"
+      "/org/freedesktop/portal/desktop"
+      "org.freedesktop.portal.Settings"
+      "SettingChanged"
+      #'my/settings-handler))
+
+  (let ((hook (if (daemonp) 'server-after-make-frame-hook 'after-init-hook)))
+    (add-hook hook #'my/dbus-setup)))
 #+end_src
 
 
@@ -740,9 +743,8 @@ Emacs colour themes apparently just load on top of each other, so here’s an ad
   (my/set-dark-or-light my/color-scheme)
   (remove-hook 'server-after-make-frame-hook #'my/theme-option-setup))
 
-(if (daemonp)
-    (add-hook 'server-after-make-frame-hook #'my/theme-option-setup)
-  (add-hook 'after-init-hook #'my/theme-option-setup))
+(let ((hook (if (daemonp) 'server-after-make-frame-hook 'after-init-hook)))
+  (add-hook hook #'my/theme-option-setup))
 #+end_src
 
 But I like some things to be set no matter the theme. For example, I always like italic code comments. And the brutalist theme has a smaller mode-line font size that I don’t like. So I set up a hook/advice method of keeping these things “fixed”. I found the idea in [[https://www.reddit.com/r/emacs/comments/4v7tcj/does_emacs_have_a_hook_for_when_the_theme_changes/][this helpful reddit thread]] while looking for what I thought /must/ have a /good/ solution.
@@ -757,9 +759,8 @@ But I like some things to be set no matter the theme. For example, I always like
 
 (add-hook 'after-load-theme-hook #'my/theme-tweaks)
 (setq my/first-frame-created nil)
-(if (daemonp)
-    (add-hook 'server-after-make-frame-hook #'my/theme-tweaks)
-  (add-hook 'after-init-hook #'my/theme-tweaks))
+(let ((hook (if (daemonp) 'server-after-make-frame-hook 'after-init-hook)))
+  (add-hook hook #'my/theme-tweaks))
 #+end_src
 
 
