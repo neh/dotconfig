@@ -6,6 +6,7 @@
  ("anju" . "9b50c67292189b599dcb17108f93be520caa5647")
  ("annotate.el" . "9c80b465297dce20901abaf0389a48951b6e030f")
  ("apheleia" . "0d64f2c99d886bf7aa1a64a2aa73d52bb8e8f912")
+ ("au-themes" . "f7c5fb93d03eb3fe6efd3038b0f510986a1fe4e5")
  ("auto-virtualenv" . "0b6ba18f0b449a40e9ff438b4e910b58b8804282")
  ("avy" . "933d1f36cca0f71e4acb5fac707e9ae26c536264")
  ("beframe" . "88b74c94aab8820d3f0d83c0429aa08e8ba29980")
