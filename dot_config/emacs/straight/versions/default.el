@@ -69,7 +69,7 @@
  ("emacs-devdocs-browser" . "f6c3b96748cb4e6d3022a2cece15d0d0fc437cd6")
  ("emacs-diff-at-point" . "9c1617f0fba88c1f7daef78276c86d4447c99d48")
  ("emacs-fish" . "2526b1803b58cf145bc70ff6ce2adb3f6c246f89")
- ("emacs-kdl-mode" . "2d849e298199f490e4894c01764a8a83decd704a")
+ ("emacs-kdl-mode" . "e966ed4b53f8a72b88a016e61bcadec42f317e39")
  ("emacs-promise" . "cec51feb5f957e8febe6325335cf57dc2db6be30")
  ("emacs-reformatter" . "c0ddac04b7b937ed56d6bf97e4bfcc4eccfa501a")
  ("emacs-request" . "c22e3c23a6dd90f64be536e176ea0ed6113a5ba6")

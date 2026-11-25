@@ -5244,7 +5244,9 @@ Try out =org-noter=.
 
 #+begin_src emacs-lisp
 (use-package kdl-mode
-  :mode "\\.kdl\\'")
+  :mode "\\.kdl\\'"
+  :custom
+  (kdl-indent-level 4))
 #+end_src
 
 #+begin_src emacs-lisp
