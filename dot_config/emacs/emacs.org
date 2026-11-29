@@ -608,7 +608,7 @@ Change global text sizes with this function. This is the function I bind to a ke
   (if (= adjustment 0)
       (setq my/current-text-size my/default-text-size)
     (setq my/current-text-size (+ my/current-text-size adjustment)))
-  (my/theme-tweaks)
+  (my/theme-tweaks-debounced)
   (visual-fill-column-adjust))
 #+end_src
 
@@ -617,22 +617,23 @@ Change global text sizes with this function. This is the function I bind to a ke
   :commands (fontaine-set-preset
              fontaine-mode
              fontaine-restore-latest-preset)
-  :init
-  (defun my/set-fontaine-presets ()
-    (setopt fontaine-presets
-            `((normal
-               :default-height ,(* 10 my/fixed-font-size)
-               :fixed-pitch-height ,(* 10 my/fixed-font-size)
-               :variable-pitch-height ,(* 10 my/variable-font-size))
-              (larger :fixed-pitch-height 1.3 :variable-pitch-height 1.3)
-              (double :fixed-pitch-height 2.0 :variable-pitch-height 2.0)
-              (t
-               :default-family ,my/fixed-font-name
-               :default-weight normal
-               :fixed-pitch-family ,my/fixed-font-name
-               :variable-pitch-family ,my/variable-font-name
-               ;; :line-spacing 0.2
-                )))))
+  :custom
+  ;; (defun my/set-fontaine-presets ()
+  (fontaine-presets
+   `((normal
+      :default-height ,(* 10 my/fixed-font-size)
+      :fixed-pitch-height ,(* 10 my/fixed-font-size)
+      :variable-pitch-height ,(* 10 my/variable-font-size))
+     (larger :fixed-pitch-height 1.3 :variable-pitch-height 1.3)
+     (double :fixed-pitch-height 2.0 :variable-pitch-height 2.0)
+     (t
+      :default-family ,my/fixed-font-name
+      :default-weight normal
+      :fixed-pitch-family ,my/fixed-font-name
+      :variable-pitch-family ,my/variable-font-name
+      ;; :line-spacing 0.2
+      )))
+  )
 #+end_src
 
 #+begin_src emacs-lisp
@@ -750,29 +751,26 @@ Emacs colour themes apparently just load on top of each other, so here’s an ad
 But I like some things to be set no matter the theme. For example, I always like italic code comments. And the brutalist theme has a smaller mode-line font size that I don’t like. So I set up a hook/advice method of keeping these things “fixed”. I found the idea in [[https://www.reddit.com/r/emacs/comments/4v7tcj/does_emacs_have_a_hook_for_when_the_theme_changes/][this helpful reddit thread]] while looking for what I thought /must/ have a /good/ solution.
 
 #+begin_src emacs-lisp
-(defvar after-load-theme-hook nil
-  "Hook run after a color theme is loaded using `load-theme'.")
-(defun run-after-load-theme-hook (&rest args)
-  "Run `after-load-theme-hook'."
-  (run-hooks 'after-load-theme-hook))
-(advice-add 'load-theme :after #'run-after-load-theme-hook)
+(add-hook 'enable-theme-functions #'my/theme-tweaks-debounced)
 
-(add-hook 'after-load-theme-hook #'my/theme-tweaks)
 (setq my/first-frame-created nil)
 (let ((hook (if (daemonp) 'server-after-make-frame-hook 'after-init-hook)))
-  (add-hook hook #'my/theme-tweaks))
+  (add-hook hook #'my/theme-tweaks-debounced))
 #+end_src
 
 
 And here’s the function where I collect my tweaks to the theme and set up fonts.
 
 #+begin_src emacs-lisp :noweb yes
-(defun my/theme-tweaks ()
+(defvar my/theme-tweaks--timer nil)
+(defun my/theme-tweaks-debounced (&rest _)
+  (when (timerp my/theme-tweaks--timer) (cancel-timer my/theme-tweaks--timer))
+  (setq my/theme-tweaks--timer (run-with-timer 0.2 nil #'my/theme-tweaks)))
+
+(defun my/theme-tweaks (&optional theme)
   "Apply my catchall set of mostly appearance tweaks."
   (interactive)
-
-  (unless savehist-loaded
-    (savehist-mode 1))
+  (message "TWEAKS RUNNING")
 
   ;; Workaround so I can use S-SPC as a binding
   ;; https://www.reddit.com/r/emacs/comments/osscfd/pgtk_emacswaylandgnome_no_shiftspace/
@@ -780,13 +778,16 @@ And here’s the function where I collect my tweaks to the theme and set up font
   (when (fboundp 'pgtk-use-im-context)
     (pgtk-use-im-context nil))
 
-  (my/set-fontaine-presets)
-  (fontaine-set-preset (or (fontaine-restore-latest-preset) 'normal))
-  (fontaine-mode t)
+  (unless (featurep 'fontaine)
+    (fontaine-mode t))
+  (when (featurep 'fontaine)
+    ;; (my/set-fontaine-presets)
+    (fontaine-set-preset (or (fontaine-restore-latest-preset) 'normal)))
 
+  ;; I don't rememeber what this was supposed to do
   ;; this doesn't seem to apply on startup, only after changing themes
-  (set-face-attribute 'mode-line-active nil
-                      :background (face-background 'mode-line))
+  ;; (set-face-attribute 'mode-line-active nil
+  ;;                     :background (face-background 'mode-line))
 
   (set-face-italic 'font-lock-comment-face t)
 
@@ -1049,7 +1050,9 @@ Not sure where to put everything yet, so this section is a grab bag of stuff tha
   (savehist-save . (lambda ()
                      (setq kill-ring
                            (mapcar #'substring-no-properties
-                                   (cl-remove-if-not #'stringp kill-ring))))))
+                                   (cl-remove-if-not #'stringp kill-ring)))))
+  :config
+  (savehist-mode t))
 
 (use-package eldoc
   :straight nil
@@ -4648,14 +4651,14 @@ Version 2017-09-01"
   :after dired
   :commands (dired-subtree-toggle
              dired-subtree-cycle)
-  :hook (after-load-theme . my/set-dired-subtree-background)
+  :hook (enable-theme-functions . my/set-dired-subtree-background)
 
   :bind
   (:map dired-mode-map
    ("<tab>" . dired-subtree-toggle))
 
   :init
-  (defun my/set-dired-subtree-background ()
+  (defun my/set-dired-subtree-background (&optional theme)
     (if (featurep 'dired-subtree)
         (let* ((bg (face-background 'default))
                (lighten-or-darken (if (my/dark-p)
